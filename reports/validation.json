@@ -1,0 +1,32 @@
+{
+  "result": "passed",
+  "checked_at": "2026-11-28T10:06:29.894385+00:00",
+  "local_master_hashes_verified": 792,
+  "extracted_audio_files_verified": 779,
+  "metadata_rows": 779,
+  "distinct_original_sources": 650,
+  "withheld_pending_specific_permission": 13,
+  "by_class": {
+    "siren": 191,
+    "fire_alarm": 82,
+    "glass_breaking": 71,
+    "baby_crying": 106,
+    "door_knock": 74,
+    "doorbell": 98,
+    "background": 157
+  },
+  "checks": [
+    "CRC",
+    "ZIP entry allowlist",
+    "archive extraction",
+    "class paths and filenames",
+    "metadata and source manifest parity",
+    "file SHA-256",
+    "complete native audio decode",
+    "duration, sample rate, and channels",
+    "split fields empty",
+    "no repeated audio hashes",
+    "per-clip attribution and license layers",
+    "original release and ZIPs preserved"
+  ]
+}

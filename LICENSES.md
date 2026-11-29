@@ -1,0 +1,9 @@
+# SoundBeacon dataset sharing licenses
+
+This ZIP is prepared for the noncommercial SoundBeacon capstone. Each recording keeps its documented license terms. Use the file-specific notices in `source_manifest.csv` and `reports/attribution.csv`. Where applicable, retain supplied copyright, warranty and license notices and identify any later changes. The archived audio matches the validated release byte for byte.
+
+- **ESC-50.** CC BY-NC 3.0 for the main release, with CC BY 3.0 for ESC-10. Credit Karol J. Piczak, *ESC: Dataset for Environmental Sound Classification*, ACM Multimedia 2015, and the original recording authors. The attribution records identify these files as publisher excerpts. [ESC-50 license and original credits](https://github.com/karolpiczak/ESC-50#license)
+- **UrbanSound8K.** Authors' terms are CC BY-NC 3.0. The recorded retrieval mirror lists CC BY-NC 4.0. Credit Justin Salamon, Christopher Jacoby and Juan Pablo Bello, *A Dataset and Taxonomy for Urban Sound Research*, ACM Multimedia 2014, and the original recording authors. Preserve the excerpt timing and original fold fields. [Authors' usage terms](https://urbansounddataset.weebly.com/) · [Mirror terms](https://huggingface.co/datasets/danavery/urbansound8K)
+- **Freesound originals.** Follow the individual license and attribute the original uploaders. [Freesound API terms](https://freesound.org/help/tos_api/) · [CC0](https://creativecommons.org/publicdomain/zero/1.0/) · [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [CC BY-NC 3.0](https://creativecommons.org/licenses/by-nc/3.0/) · [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)
+
+The legacy excerpt decisions are documented in [the license audit](reports/license_audit.md). The separate local master remains the 792-recording release.
