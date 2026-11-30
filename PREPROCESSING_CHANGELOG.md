@@ -133,6 +133,12 @@ A targeted fresh-kernel run in base Python 3.14.6 checked all 779 audio hashes, 
 
 This revision reused saved audio diagnostics, windows and feature tensors for its targeted checks. The earlier full-dataset execution remains the full pipeline verification. Python 3.11 and its optional TensorFlow Hub dependency combination still need an end-to-end run.
 
+### Saved notebook outputs for review
+
+A targeted fresh-kernel run in base Anaconda Python 3.14.6 executed 22 notebook cells and saved the EDA tables, five static charts and the verified feature summary in the notebook. It checked release hashes and reproduced the split manifest byte for byte. The export assertions read the existing verified arrays. The six cells that generate or rewrite audio and features have no saved execution results in this review copy. All prior preprocessing code is intact.
+
+Both JupyterLab-style and classic static HTML renders showed the five charts and 23 tables. PNG compression preserves the original pixels. Open the notebook file on the review branch to see the saved results after the update is pushed.
+
 ### EDA findings
 
 The [EDA report](EDA_REPORT.md) contains class and source counts, collection composition, duration and audio quality, split coverage, and padding by class. The verified files are the evidence for these findings.
