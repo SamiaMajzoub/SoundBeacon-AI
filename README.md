@@ -1,6 +1,6 @@
 # SoundBeacon AI team dataset
 
-SoundBeacon AI is a Samsung Innovation Campus capstone for developing a model that recognizes environmental sounds. This team package contains **779 recordings from 650 distinct original sources**. The separate local master contains **792 recordings from 658 sources**. The team package excludes 13 legacy excerpts whose redistribution permissions could not be verified.
+SoundBeacon AI is a Samsung Innovation Campus capstone for helping deaf and hard-of-hearing users notice environmental sounds through a mobile app. This team package contains **779 recordings from 650 distinct original sources**. The separate local master contains **792 recordings from 658 sources**. The team package excludes 13 legacy excerpts whose redistribution permissions could not be verified.
 
 | Class | Folder | Recordings |
 | --- | --- | ---: |
@@ -15,7 +15,7 @@ SoundBeacon AI is a Samsung Innovation Campus capstone for developing a model th
 
 ## Open the extracted dataset
 
-Extract the ZIP and open this README. The seven class folders are under `selected/`. Use the `metadata.csv` beside this README. Its `relative_path` column points to the included audio. Use `label` for class labels and `group_id` for the original recording group. The `workspace_relative_path` column is a provenance reference from collection. The audio loads using `relative_path` alone.
+Use this clone or extract the approved team ZIP. The seven class folders are under `selected/`. Use the `metadata.csv` beside this README. Its `relative_path` column points to the included audio. Use `label` for class labels and `group_id` for the original recording group. The `workspace_relative_path` column is a provenance reference from collection. The audio loads using `relative_path` alone.
 
 `source_manifest.csv` records source IDs, checksums, original folds, and credits. `reports/` contains class totals, validation results, per-file attribution, the license audit, and the 13 exclusions.
 
@@ -37,9 +37,11 @@ with (root / "metadata.csv").open(encoding="utf-8-sig", newline="") as index:
 
 ## Preprocessing and evaluation
 
-Assign each `group_id` to exactly one train, validation, or test split so excerpts of the same original stay together. Check class coverage across those splits. Keep `original_fold` for benchmark comparisons. The `split` column is blank.
+1. Start with the [EDA report](EDA_REPORT.md) for verified findings and the [preprocessing changelog](PREPROCESSING_CHANGELOG.md) for environment setup and the training loader.
+2. For a new run, open [SoundBeacon_Preprocessing_Reviewed.ipynb](SoundBeacon_Preprocessing_Reviewed.ipynb) from the repository root. Use the documented Python 3.11 Conda setup or the previously verified Windows base Python 3.14.6 kernel. Set `SOUNDBEACON_ROOT` to the dataset folder if it is elsewhere, then restart the kernel and run all cells.
+3. The notebook writes to a new run folder under `SoundBeacon_Preprocessed` in your home directory. Use `SOUNDBEACON_OUTPUT` to choose another writable location outside the dataset. Check `preprocessing_report.json` for completed branch statuses. Keep generated features and private audio copies outside the repository.
 
-The archive preserves each recording's validated format, sample rate, and channels. Prepare a mono 16 kHz float32 waveform in the range [-1, 1] before passing it to YAMNet. Save derived data outside `selected/` and retain the original source group. [YAMNet input specification](https://www.tensorflow.org/hub/tutorials/yamnet)
+For initial training, reuse the verified exports. The frozen YAMNet branch supplies 1,024-dimensional embeddings for a seven-class classifier head. The scratch CNN branch supplies normalized log-Mel spectrograms and uses validation for hyperparameter tuning. Both models use the same exported `splits.csv` and `windows_manifest.csv`. The release metadata's blank split column is provenance. Preserve the grouped assignment and reserve the shared test set for final recording-level evaluation.
 
 ## Review and limitations
 
