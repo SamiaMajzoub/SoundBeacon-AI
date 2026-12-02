@@ -1,0 +1,6 @@
+# Audio upload and preprocessing dependencies
+-r base.txt
+python-multipart
+soundfile
+librosa
+numpy

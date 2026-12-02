@@ -1,0 +1,4 @@
+# Optional asynchronous live-microphone processing
+-r base.txt
+redis
+rq

@@ -1,0 +1,3 @@
+# Optional local Supabase JWT verification approach
+-r base.txt
+PyJWT[crypto]

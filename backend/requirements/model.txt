@@ -1,0 +1,4 @@
+# Model inference dependencies for the planned TensorFlow/Keras + YAMNet stack
+-r audio.txt
+tensorflow
+tensorflow-hub

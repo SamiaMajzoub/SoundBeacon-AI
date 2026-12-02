@@ -1,0 +1,2 @@
+# Install only the dependencies required by the current FastAPI scaffold.
+-r requirements/base.txt
