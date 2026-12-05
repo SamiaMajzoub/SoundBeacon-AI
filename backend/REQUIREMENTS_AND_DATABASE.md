@@ -1,11 +1,12 @@
 # Backend Requirements and Database Design
 
-This document organizes the backend's product requirements, Python dependency groups, and initial database design. A first Supabase SQL migration is drafted at [`db/migrations/0001_initial_predictions.sql`](db/migrations/0001_initial_predictions.sql). It has not been applied to a database. Python database connectivity, authentication, and inference have not yet been implemented.
+This document organizes the backend's product requirements, Python dependency groups, and initial database design. Supabase Auth manages account credentials; FastAPI exposes the app's register/login routes. The SQL migration creates the app-facing profile table and prediction table. The migration has not been applied to a Supabase project yet.
 
 ## 1. Scope and current assumptions
 
 - FastAPI is the Python API framework.
-- Supabase Auth is the planned user identity provider.
+- Supabase Auth owns email/password credentials, password hashing, and user tokens. FastAPI proxies register/login requests through the Supabase Python client.
+- `public.profiles` stores the display name linked to `auth.users`; it does not duplicate email or store passwords.
 - Supabase PostgreSQL stores structured records and prediction history.
 - Private Supabase Storage stores audio files that should be available later in user history.
 - The training repository currently describes two candidates: a frozen YAMNet feature extractor with a classifier head, and a scratch CNN using normalized log-Mel spectrograms. Select the deployed candidate after evaluation; no model artifact is currently in the repository.
@@ -16,17 +17,20 @@ This document organizes the backend's product requirements, Python dependency gr
 
 | ID | Requirement | Initial phase |
 |---|---|---|
-| FR-01 | Receive a valid audio upload from an authenticated user. | Single clip |
-| FR-02 | Validate file format, byte size, duration, and readability; return a clear client error for invalid audio. | Single clip |
-| FR-03 | Prepare audio in the exact format expected by the deployed model. The current YAMNet path expects mono 16 kHz audio. | Single clip |
-| FR-04 | Run inference and return the predicted label, confidence, detection decision, and model version. | Single clip |
-| FR-05 | Treat a valid clip with no confident target sound as a successful prediction, not as an API error. | Single clip |
-| FR-06 | Store prediction metadata in PostgreSQL and the corresponding audio object in private storage when retention is enabled. | Single clip |
-| FR-07 | Let an authenticated user list and retrieve only their own prediction history and associated audio. | Single clip |
-| FR-08 | Let an authorized user manually delete a prediction and its stored audio; do not automatically expire records initially. | Single clip |
-| FR-09 | For live mode, accept session-bound chunks with sequence numbers and return a job ID without waiting for inference. | Later/live |
-| FR-10 | Process live chunks in session order, track job status, and safely handle retries and duplicate chunk uploads. | Later/live |
-| FR-11 | For live mode, combine chunk-level scores into stable detection events and suppress repeated alerts according to validated rules. | Later/live |
+| FR-01 | Register with name, email, and password through FastAPI and Supabase Auth. | Auth |
+| FR-02 | Log in with email and password and return Supabase access/refresh tokens. | Auth |
+| FR-03 | Verify access tokens on protected routes and derive the user ID from Supabase Auth. | Auth |
+| FR-04 | Receive a valid audio upload from an authenticated user. | Single clip |
+| FR-05 | Validate file format, byte size, duration, and readability; return a clear client error for invalid audio. | Single clip |
+| FR-06 | Prepare audio in the exact format expected by the deployed model. The current YAMNet path expects mono 16 kHz audio. | Single clip |
+| FR-07 | Run inference and return the predicted label, confidence, detection decision, and model version. | Single clip |
+| FR-08 | Treat a valid clip with no confident target sound as a successful prediction, not as an API error. | Single clip |
+| FR-09 | Store prediction metadata in PostgreSQL and the corresponding audio object in private storage when retention is enabled. | Single clip |
+| FR-10 | Let an authenticated user list and retrieve only their own prediction history and associated audio. | Single clip |
+| FR-11 | Let an authorized user manually delete a prediction and its stored audio; do not automatically expire records initially. | Single clip |
+| FR-12 | For live mode, accept session-bound chunks with sequence numbers and return a job ID without waiting for inference. | Later/live |
+| FR-13 | Process live chunks in session order, track job status, and safely handle retries and duplicate chunk uploads. | Later/live |
+| FR-14 | For live mode, combine chunk-level scores into stable detection events and suppress repeated alerts according to validated rules. | Later/live |
 
 ## 3. Non-functional requirements
 
@@ -43,16 +47,17 @@ This document organizes the backend's product requirements, Python dependency gr
 
 ## 4. Python dependency groups
 
-`requirements.txt` installs only the core FastAPI runtime. Optional dependency files add packages for a feature area. This keeps the initial scaffold lightweight and avoids installing TensorFlow or Redis before those features are implemented.
+`requirements.txt` installs FastAPI, settings support, and Supabase Auth dependencies. Optional dependency files add audio/model/live packages only when those features are implemented.
 
 | File | Dependency group | Install when |
 |---|---|---|
-| `requirements.txt` / `requirements/base.txt` | FastAPI and Uvicorn | Running the current API scaffold |
+| `requirements.txt` | Core API and Auth dependencies | Running health, register, and login routes |
+| `requirements/base.txt` | FastAPI, Uvicorn, and environment settings | Core runtime |
+| `requirements/auth.txt` | Supabase Python client and email validation | Supabase-backed register/login |
 | `requirements/audio.txt` | Multipart upload and audio reading/preprocessing (`python-multipart`, SoundFile, Librosa, NumPy) | Implementing audio uploads and preparation |
 | `requirements/model.txt` | TensorFlow/Keras and audio dependencies, plus TensorFlow Hub for a Hub-loaded YAMNet | Integrating the selected trained artifact; final versions depend on artifact format |
-| `requirements/database.txt` | SQLAlchemy, psycopg, Alembic | Implementing PostgreSQL access and schema migrations |
-| `requirements/supabase.txt` | Supabase Python client | Using its Storage or Auth APIs from the backend |
-| `requirements/auth.txt` | PyJWT with cryptographic support | Only if the team chooses local JWT verification with this library |
+| `requirements/database.txt` | SQLAlchemy, psycopg, Alembic | Only if a future feature needs a direct Postgres connection; Auth uses Supabase APIs |
+| `requirements/supabase.txt` | Supabase Python client | Supabase Auth, Data API, or Storage integration |
 | `requirements/live.txt` | Redis and RQ | Implementing asynchronous live-audio jobs |
 
 Examples, run from the `backend` directory:
@@ -86,6 +91,10 @@ These files name dependency groups but do not pin versions yet. Pin compatible v
 | Redis/RQ (later) | Temporary queue execution and worker coordination | Long-term user history of record |
 
 ### Conceptual entities
+
+#### Supabase Auth `auth.users` and public `profiles`
+
+Supabase Auth stores the email and password credential data and issues tokens. The migration creates `public.profiles` with the same user UUID and display `name`; an `auth.users` trigger creates a profile after registration. Do not add a password column to `profiles`, and do not duplicate the Auth email unless a separate product requirement needs it.
 
 #### `predictions` — required for the single-clip milestone
 
@@ -153,9 +162,9 @@ For the first milestone, implement only `predictions`. The initial SQL draft cre
 
 ## 6. Single-clip data lifecycle
 
-1. The user signs in through Supabase Auth; the app receives an access token.
-2. The app uploads a clip to FastAPI with the token.
-3. FastAPI verifies identity and validates the audio.
+1. The app calls FastAPI's `/api/v1/auth/register` or `/api/v1/auth/login`; FastAPI delegates to Supabase Auth and returns the Auth session tokens.
+2. The app uploads a clip to FastAPI with the access token.
+3. FastAPI verifies the token with Supabase Auth and validates the audio.
 4. FastAPI prepares the audio and runs model inference.
 5. If retention is enabled, FastAPI writes the audio to private Storage and the result/metadata to PostgreSQL.
 6. FastAPI returns the prediction response and record ID.

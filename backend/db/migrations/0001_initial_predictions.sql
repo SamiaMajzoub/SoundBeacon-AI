@@ -1,6 +1,54 @@
--- Initial Supabase schema for single-clip prediction history.
+-- Initial Supabase schema for Auth profiles and single-clip prediction history.
 -- Apply once to the intended Supabase project after reviewing the data-retention
 -- and access decisions in REQUIREMENTS_AND_DATABASE.md.
+
+-- Supabase Auth owns email/password credentials in auth.users. This public
+-- profile table stores application-facing user data only; never add a password.
+create table if not exists public.profiles (
+    id uuid primary key references auth.users (id) on delete cascade,
+    name text not null check (char_length(btrim(name)) between 1 and 100),
+    created_at timestamptz not null default now()
+);
+
+alter table public.profiles enable row level security;
+grant select, update on public.profiles to authenticated;
+
+create policy "Users can read their own profile"
+    on public.profiles
+    for select
+    to authenticated
+    using ((select auth.uid()) = id);
+
+create policy "Users can update their own profile"
+    on public.profiles
+    for update
+    to authenticated
+    using ((select auth.uid()) = id)
+    with check ((select auth.uid()) = id);
+
+-- Create a profile for each new Supabase Auth user. The function is owned by
+-- the migration role and uses an empty search_path with fully qualified names.
+create or replace function public.handle_new_auth_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+    insert into public.profiles (id, name)
+    values (
+        new.id,
+        coalesce(nullif(btrim(new.raw_user_meta_data ->> 'name'), ''), 'User')
+    );
+    return new;
+end;
+$$;
+
+revoke execute on function public.handle_new_auth_user() from public, anon, authenticated;
+
+create trigger on_auth_user_created
+    after insert on auth.users
+    for each row execute function public.handle_new_auth_user();
 
 create table if not exists public.predictions (
     id uuid primary key default gen_random_uuid(),
@@ -32,6 +80,7 @@ create index if not exists predictions_user_created_at_idx
     on public.predictions (user_id, created_at desc);
 
 alter table public.predictions enable row level security;
+grant select on public.predictions to authenticated;
 
 -- Clients may read their own history. Inserts and deletes go through FastAPI so
 -- the API can coordinate model output and removal of the matching audio object.

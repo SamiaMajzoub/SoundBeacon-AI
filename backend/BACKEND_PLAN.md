@@ -31,7 +31,7 @@ See [REQUIREMENTS_AND_DATABASE.md](REQUIREMENTS_AND_DATABASE.md) for the organiz
 | Librosa | Resampling and audio transforms if needed | Candidate; avoid duplicate or inconsistent preprocessing |
 | NumPy | Waveform arrays and model input handling | Likely |
 | TensorFlow/Keras | Load and run the selected trained candidate; the exact artifact and loader are pending model handoff | Planned |
-| Supabase Auth | User registration/login and access tokens | Planned based on frontend integration |
+| Supabase Auth | Own email/password credentials, registration/login, and access/refresh tokens | Used by FastAPI Auth routes |
 | Supabase PostgreSQL | Prediction records, job metadata, and user-linked history | Planned |
 | SQLAlchemy + psycopg | Python database access and migrations integration | Candidate |
 | Supabase Storage | Store audio objects that users can retrieve later | Planned if audio playback/history is required |
@@ -102,12 +102,13 @@ The manifest is a handoff checklist, not a valid runtime configuration until its
 
 ## 4. Authentication and data access
 
-- The frontend can use Supabase Auth to sign in and obtain an access token.
-- It sends the token as `Authorization: Bearer <access_token>` to protected FastAPI endpoints.
-- FastAPI validates the token and obtains the trusted user ID from its verified claims. It must not trust a user ID supplied only in the request body.
-- Prediction history queries must be scoped to the authenticated user.
-- Backend-only Supabase credentials must remain in environment configuration and must never be included in frontend code.
-- If the frontend also accesses Supabase directly, configure and verify Row Level Security policies for those direct operations.
+- Supabase Auth owns email/password credentials, password hashing, access/refresh tokens, and optional email confirmation. The backend must never create or store a plaintext password or its own password hash.
+- FastAPI exposes `POST /api/v1/auth/register` (`name`, `email`, `password`) and `POST /api/v1/auth/login` (`email`, `password`) as the application's Auth API; each route delegates to Supabase Auth.
+- Registration sends `name` as Supabase user metadata. A database trigger creates the linked `public.profiles` row. `auth.users` remains the source of truth for email and credentials; the public profile contains the app-facing name.
+- When email confirmation is enabled, registration returns `202 Accepted` without tokens. After confirmation, the user signs in to obtain tokens. When it is disabled, registration can return a session immediately.
+- Protected FastAPI routes accept `Authorization: Bearer <access_token>` and validate it with Supabase Auth. Derive the trusted user ID from the verified Supabase user; never trust a client-supplied user ID.
+- Use the project's publishable key for Auth API calls from the backend. A Supabase secret key is only for backend-only privileged operations such as Storage administration, and must never be included in frontend code.
+- Row Level Security policies on `profiles` and `predictions` scope direct Supabase Data API access to `auth.uid()`. FastAPI must still enforce ownership for its own operations.
 
 ## 5. Two audio submission modes
 
@@ -146,6 +147,14 @@ Example response (`200 OK`):
   "status": "ok"
 }
 ```
+
+### Authentication
+
+- `POST /api/v1/auth/register` — JSON body contains `name`, `email`, and `password`; FastAPI delegates account creation to Supabase Auth. Returns `201 Created` with tokens when a session is issued, or `202 Accepted` when email confirmation is required.
+- `POST /api/v1/auth/login` — JSON body contains `email` and `password`; returns the Supabase user and access/refresh tokens.
+- `GET /api/v1/auth/me?limit=20&offset=0` — requires `Authorization: Bearer <access_token>`, validates the token with Supabase Auth, and returns the user plus their newest prediction history. History is queried with the verified user ID and scoped again by RLS. Each item includes prediction fields and saved-audio metadata/path (not raw audio bytes). `limit` is 1–100, default 20; `offset` defaults to 0.
+
+Supabase Auth stores the credentials in its managed `auth.users` schema. The migration creates `public.profiles` for the display name and links it to the Auth user ID. Never add a plaintext password or a second password hash to the public table.
 
 ### Synchronous single-clip prediction
 
@@ -279,8 +288,11 @@ MAX_CLIP_DURATION_SECONDS
 MAX_CHUNK_BYTES
 DATABASE_URL
 SUPABASE_URL
-SUPABASE_SERVICE_ROLE_KEY
+SUPABASE_PUBLISHABLE_KEY
+SUPABASE_SECRET_KEY
 ```
+
+`DATABASE_URL` is optional if a future feature uses direct PostgreSQL access. The current Auth routes use Supabase's HTTPS Auth API and need `SUPABASE_URL` plus `SUPABASE_PUBLISHABLE_KEY`.
 
 Secrets must be supplied through the deployment environment and excluded from source control.
 

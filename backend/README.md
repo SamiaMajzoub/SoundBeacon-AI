@@ -1,83 +1,34 @@
 # SoundBeacon Backend
 
-This folder contains the initial FastAPI scaffold. It currently provides a liveness endpoint only; model inference, authentication, database access, audio upload, and background jobs have not been implemented yet.
+FastAPI backend scaffold with `/health`, Supabase-backed email/password authentication, and a user-scoped history read in `/api/v1/auth/me`. Audio upload, prediction creation/inference, and live processing are planned but not implemented yet.
 
-See [REQUIREMENTS_AND_DATABASE.md](REQUIREMENTS_AND_DATABASE.md) for functional requirements, dependency groups, and the proposed database entities and data flow. See [BACKEND_PLAN.md](BACKEND_PLAN.md) for endpoint contracts and the broader backend plan.
+See [BACKEND_PLAN.md](BACKEND_PLAN.md) for the overall API design and [REQUIREMENTS_AND_DATABASE.md](REQUIREMENTS_AND_DATABASE.md) for requirements and data design.
 
-The initial Supabase SQL draft is in `db/migrations/0001_initial_predictions.sql`. It is not applied automatically; review it and apply it only to the intended Supabase project. The migration uses Supabase-specific `auth` and `storage` schemas, so it is not directly runnable on a plain local PostgreSQL instance.
+## 1. Create and configure Supabase
 
-## Supabase handoff: create the project and connect the app
+1. Create a Supabase project for SoundBeacon.
+2. In the project's **SQL Editor**, run [`db/migrations/0001_initial_predictions.sql`](db/migrations/0001_initial_predictions.sql) once.
+3. Confirm `public.profiles` and `public.predictions` exist, RLS is enabled, the auth-user profile trigger exists, and the private `soundbeacon-audio` bucket exists.
+4. In Supabase Auth settings, decide whether email confirmation is required. If enabled, configure the frontend confirmation redirect URL.
 
-Follow these steps when setting up the database for the first time and connecting the frontend after it is available. The Supabase project is independent of the frontend deployment. Use one Supabase project for Auth, PostgreSQL, and Storage so the frontend and backend refer to the same user IDs.
+Supabase Auth stores email/password credentials. `public.profiles` stores the display name linked to the Auth user ID. The backend does not store passwords. The migration is Supabase-specific and cannot run on plain local PostgreSQL.
 
-### 1. Create a Supabase project
+Supabase documents [Python signup](https://supabase.com/docs/reference/python/auth-signup), [password login](https://supabase.com/docs/reference/python/auth-signinwithpassword), and [safe key use](https://supabase.com/docs/guides/database/secure-data).
 
-1. Sign in to Supabase and create a project in the team's organization.
-2. Name it for the SoundBeacon application and select a region appropriate for the backend deployment and users.
-3. Set a strong database password and store it in the team's approved password manager. It is not the user's Supabase login password.
-4. Wait for project provisioning to finish before applying SQL.
+## 2. Configure backend environment
 
-### 2. Apply the initial database schema
+Copy `.env.example` to `.env` and set:
 
-1. Open the new project and go to **SQL Editor**.
-2. Create a query and run the contents of [`db/migrations/0001_initial_predictions.sql`](db/migrations/0001_initial_predictions.sql).
-3. Run this initial script once. If it reports that a policy already exists, stop and inspect the existing schema instead of rerunning or dropping policies blindly.
-4. Confirm in the dashboard that `public.predictions` exists, Row Level Security is enabled, and the private `soundbeacon-audio` bucket exists.
+```text
+SUPABASE_URL=<project URL>
+SUPABASE_PUBLISHABLE_KEY=<project publishable key>
+```
 
-The migration is Supabase-specific because it uses the `auth` and `storage` schemas. It is not directly runnable on plain local PostgreSQL. It creates the initial single-clip prediction schema only; live sessions, chunk queues, and event tables are deferred.
+The Auth routes use the publishable key to call Supabase Auth over HTTPS. They do not need a raw PostgreSQL connection string. `SUPABASE_SECRET_KEY` is optional and reserved for later privileged server-side operations such as Storage administration; never put it in frontend code. Keep `.env` out of Git; only commit the blank `.env.example` template.
 
-### 3. Configure frontend environment
+## 3. Run the backend locally
 
-Use the project URL and publishable key from the Supabase dashboard in the frontend's local/deployment environment. Variable names depend on the frontend framework (for example, Vite and Next.js use different public-variable prefixes).
-
-- The publishable key is intended for browser use with Row Level Security enabled and restrictive policies.
-- Never place a Supabase secret/service-role key or the PostgreSQL connection string in frontend variables.
-- Set the frontend's backend API base URL to the deployed FastAPI URL once the backend is deployed. Keep `localhost` only for local development.
-
-See Supabase's [API key security guidance](https://supabase.com/docs/guides/database/secure-data).
-
-### 4. Configure backend environment
-
-1. Copy `.env.example` to `.env` in this `backend` directory.
-2. In the Supabase dashboard, use **Connect** to copy the PostgreSQL connection string suitable for where FastAPI will run. Do not compose the host or username manually; the direct and pooler connection details can differ.
-3. Put the connection string in `DATABASE_URL`. Use the database password from project creation, percent-encoding reserved characters if required, and require SSL (`sslmode=require`). Follow Supabase's connection guidance for direct versus pooler connections.
-4. Set `SUPABASE_URL`. Set `SUPABASE_SECRET_KEY` only if the backend will use Supabase's Storage/Auth API with a server-side secret. The current backend scaffold does not use this key yet.
-5. Keep `.env` local or in the deployment platform's secret manager. The repository ignores `.env`; commit only `.env.example` with blank placeholders.
-
-Supabase's [Postgres connection guide](https://supabase.com/docs/guides/database/connecting-to-postgres) explains where to copy the connection string and how to select a connection method. Its [key guidance](https://supabase.com/docs/guides/getting-started/api-keys) explains current publishable and secret keys, including legacy projects.
-
-### 5. Implement the backend database connection
-
-The current FastAPI scaffold only serves `/health`; it does not read `.env`, connect to PostgreSQL, or save predictions. The next backend changes are:
-
-1. Install the database dependencies from `requirements/database.txt`.
-2. Add typed settings loading for `DATABASE_URL` and create one SQLAlchemy engine/session lifecycle.
-3. Add a readiness check that verifies the database connection without exposing credentials.
-4. Verify the Supabase access token on protected API requests and derive `user_id` from verified claims.
-5. Save completed prediction metadata to `public.predictions`; save audio to the private bucket when retention is enabled.
-6. Scope every history/read/delete operation to the verified user. A backend database connection using privileged credentials must enforce ownership in API code because privileged roles can bypass RLS.
-
-The actual `.env` values are intentionally blank in `.env.example`. The current app can still start without `.env` because the database integration has not been implemented.
-
-### 6. Connect and verify the frontend
-
-After the frontend is uploaded/deployed:
-
-1. Configure it to use the same Supabase project URL and publishable key as the backend project.
-2. Configure its API base URL to the FastAPI deployment.
-3. After login, send the Supabase access token to protected FastAPI endpoints as `Authorization: Bearer <access_token>`.
-4. Have FastAPI verify the token before accepting audio or returning a user's history.
-5. Verify the full flow: login → submit audio → receive prediction → store metadata/audio → request history as that user.
-
-The prediction, upload, and history endpoints are planned but not implemented yet. Until then, verify only `/health` and the Supabase schema setup.
-
-## Requirements
-
-- Python 3.11 or newer. The current environment has Python 3.14.2 available through the Windows launcher.
-
-## Run locally
-
-For the API scaffold, open a terminal in this `backend` directory, create and activate a virtual environment, then install the base dependencies:
+Use Python 3.11 or newer. From this `backend` directory in PowerShell:
 
 ```powershell
 py -3.14 -m venv .venv
@@ -86,12 +37,82 @@ python -m pip install -r requirements.txt
 uvicorn app.main:app --reload
 ```
 
-The root `requirements.txt` installs only the current API scaffold. Feature-specific dependencies are in `requirements/` and should be installed when that feature is implemented; for example, use `python -m pip install -r requirements/database.txt` when adding PostgreSQL support.
+Open `http://127.0.0.1:8000/docs` to try the endpoints, or `http://127.0.0.1:8000/health` to check the process. Auth calls return `503` until valid Supabase settings are present; `/health` works without them.
 
-Copy `.env.example` to `.env` when backend configuration is implemented, then fill in the values locally. The current scaffold does **not** load `.env` or use `DATABASE_URL` yet, so the file is a safe configuration template rather than a requirement for starting `/health`. The repository `.gitignore` excludes `.env` and allows `.env.example` to be committed.
+## 4. Authentication API
 
-Open `http://127.0.0.1:8000/health` to see the liveness response. FastAPI's interactive API documentation is available at `http://127.0.0.1:8000/docs`.
+### Register
 
-The health endpoint confirms that the API process responds. It does not yet check the model, database, or Supabase services. To connect the API to PostgreSQL, the next coding step is to add database settings/session handling and a readiness check; installing database dependencies alone does not create that connection.
+`POST /api/v1/auth/register`
 
-See [BACKEND_PLAN.md](BACKEND_PLAN.md) for the planned API, audio workflows, storage, and live-microphone design.
+```json
+{
+  "name": "Samia",
+  "email": "samia@example.com",
+  "password": "choose-a-strong-password"
+}
+```
+
+Supabase creates the Auth user and the database trigger creates the linked profile. If email confirmation is enabled, the endpoint returns `202 Accepted` with `email_confirmation_required: true` and no token. If confirmation is disabled, it can return `201 Created` with access and refresh tokens.
+
+### Login
+
+`POST /api/v1/auth/login`
+
+```json
+{
+  "email": "samia@example.com",
+  "password": "choose-a-strong-password"
+}
+```
+
+On success, the response contains the user ID, name, email, access token, refresh token, and expiry. It never contains the password.
+
+### Current user
+
+`GET /api/v1/auth/me?limit=20&offset=0`
+
+Send the access token in `Authorization: Bearer <access_token>`. FastAPI validates it with Supabase Auth, then returns that user and their newest prediction records. The query uses the verified user ID and the database RLS policy; callers cannot request another user's history. `limit` defaults to 20 and is capped at 100; use `offset` for the next page.
+
+Each history item includes the prediction result and audio metadata/storage path when a recording was saved. The response does not include raw audio bytes. If the account has no saved predictions yet, `history` is an empty array. Prediction and recording creation are not implemented yet, so new records will appear after that write flow is added.
+
+Example response:
+
+```json
+{
+  "user": {
+    "id": "00000000-0000-0000-0000-000000000000",
+    "name": "Samia",
+    "email": "samia@example.com"
+  },
+  "history": [
+    {
+      "id": "00000000-0000-0000-0000-000000000001",
+      "created_at": "2026-12-06T10:30:00Z",
+      "client_recorded_at": null,
+      "label": "dog_bark",
+      "confidence": 0.94,
+      "detected": true,
+      "should_alert": true,
+      "model_version": "soundbeacon-v1",
+      "confidence_threshold": 0.8,
+      "audio_storage_path": "00000000-0000-0000-0000-000000000000/recording.wav",
+      "audio_duration_seconds": 4.2,
+      "audio_mime_type": "audio/wav",
+      "audio_size_bytes": 134400
+    }
+  ],
+  "limit": 20,
+  "offset": 0,
+  "has_more": false
+}
+```
+
+## 5. Next implementation steps
+
+1. Add protected audio-upload and prediction routes.
+2. Integrate the model artifact after the ML team hands off its input/output contract.
+3. Save predictions and stored-audio paths, then add user-scoped history and deletion.
+4. Add live-session queueing only after the single-clip flow works.
+
+The `backend/requirements.txt` file contains the current FastAPI and Auth dependencies. Model/audio and live-queue dependencies are separated in `requirements/` and should be installed when those features are implemented.
