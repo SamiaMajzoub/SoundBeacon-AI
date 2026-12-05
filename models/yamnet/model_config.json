@@ -1,0 +1,61 @@
+{
+    "project": "SoundBeacon AI",
+    "model_name": "SoundBeacon YAMNet Cost-Sensitive Classifier",
+    "model_version": "1.0",
+    "model_file": "SoundBeacon_YAMNet_CostSensitive_v1.keras",
+    "internal_experiment": "fire_cost2_128",
+    "architecture": {
+        "feature_extractor": "Frozen pretrained YAMNet",
+        "classifier": "Multilayer Perceptron (MLP)",
+        "input_features": 1024,
+        "hidden_units": 128,
+        "hidden_activation": "relu",
+        "dropout_rate": 0.3,
+        "output_units": 7,
+        "output_activation": "softmax"
+    },
+    "training": {
+        "optimizer": "AdamW",
+        "initial_learning_rate": 0.001,
+        "loss": "Sparse categorical crossentropy",
+        "sample_weighting": "Precomputed training weights",
+        "fire_alarm_weight_multiplier": 2.0,
+        "training_windows": 1372,
+        "validation_windows": 293,
+        "random_seed": 42
+    },
+    "audio": {
+        "sample_rate": 16000,
+        "window_duration_seconds": 3.0,
+        "feature_type": "Pooled YAMNet embeddings",
+        "feature_dimension": 1024
+    },
+    "class_mapping": {
+        "0": "siren",
+        "1": "fire_alarm",
+        "2": "glass_breaking",
+        "3": "baby_crying",
+        "4": "door_knock",
+        "5": "doorbell",
+        "6": "background"
+    },
+    "inference": {
+        "window_prediction": "Softmax argmax",
+        "recording_aggregation": "Mean window probabilities",
+        "custom_fire_alarm_threshold": null
+    },
+    "evaluation": {
+        "model_selection": "Validation performance",
+        "validation_recordings": 111,
+        "validation_windows": 293,
+        "test_set_evaluated": false,
+        "status": "Selected model awaiting final test evaluation"
+    },
+    "deployment_notes": [
+        "The .keras model contains the trained classifier head.",
+        "Live inference requires the frozen pretrained YAMNet extractor.",
+        "Use the original audio preprocessing and feature aggregation.",
+        "The system is an experimental sound-awareness aid."
+    ],
+    "tensorflow_version": "2.21.0"
+}

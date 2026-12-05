@@ -1,0 +1,411 @@
+{
+  "release_matches": true,
+  "expected_recordings": 779,
+  "expected_groups": 650,
+  "recordings": 779,
+  "groups": 650,
+  "windows": 1944,
+  "declared_checksums_matched": 779,
+  "source_manifest_present": true,
+  "class_totals": {
+    "siren": {
+      "recordings": 191,
+      "sources": 91,
+      "recording_proportion": 0.24518613607188702
+    },
+    "fire_alarm": {
+      "recordings": 82,
+      "sources": 82,
+      "recording_proportion": 0.10526315789473684
+    },
+    "glass_breaking": {
+      "recordings": 71,
+      "sources": 68,
+      "recording_proportion": 0.09114249037227215
+    },
+    "baby_crying": {
+      "recordings": 106,
+      "sources": 84,
+      "recording_proportion": 0.13607188703465983
+    },
+    "door_knock": {
+      "recordings": 74,
+      "sources": 70,
+      "recording_proportion": 0.09499358151476252
+    },
+    "doorbell": {
+      "recordings": 98,
+      "sources": 98,
+      "recording_proportion": 0.1258023106546855
+    },
+    "background": {
+      "recordings": 157,
+      "sources": 157,
+      "recording_proportion": 0.20154043645699615
+    }
+  },
+  "expected_class_counts": {
+    "siren": 191,
+    "fire_alarm": 82,
+    "glass_breaking": 71,
+    "baby_crying": 106,
+    "door_knock": 74,
+    "doorbell": 98,
+    "background": 157
+  },
+  "collection_recordings_by_class": {
+    "siren": {
+      "esc50": 34,
+      "freesound": 0,
+      "urbansound8k": 157
+    },
+    "fire_alarm": {
+      "esc50": 0,
+      "freesound": 82,
+      "urbansound8k": 0
+    },
+    "glass_breaking": {
+      "esc50": 39,
+      "freesound": 32,
+      "urbansound8k": 0
+    },
+    "baby_crying": {
+      "esc50": 39,
+      "freesound": 67,
+      "urbansound8k": 0
+    },
+    "door_knock": {
+      "esc50": 40,
+      "freesound": 34,
+      "urbansound8k": 0
+    },
+    "doorbell": {
+      "esc50": 0,
+      "freesound": 98,
+      "urbansound8k": 0
+    },
+    "background": {
+      "esc50": 157,
+      "freesound": 0,
+      "urbansound8k": 0
+    }
+  },
+  "collection_sources_by_class": {
+    "siren": {
+      "esc50": 27,
+      "freesound": 0,
+      "urbansound8k": 64
+    },
+    "fire_alarm": {
+      "esc50": 0,
+      "freesound": 82,
+      "urbansound8k": 0
+    },
+    "glass_breaking": {
+      "esc50": 36,
+      "freesound": 32,
+      "urbansound8k": 0
+    },
+    "baby_crying": {
+      "esc50": 17,
+      "freesound": 67,
+      "urbansound8k": 0
+    },
+    "door_knock": {
+      "esc50": 36,
+      "freesound": 34,
+      "urbansound8k": 0
+    },
+    "doorbell": {
+      "esc50": 0,
+      "freesound": 98,
+      "urbansound8k": 0
+    },
+    "background": {
+      "esc50": 157,
+      "freesound": 0,
+      "urbansound8k": 0
+    }
+  },
+  "recording_counts_by_split": {
+    "train": {
+      "siren": 137,
+      "fire_alarm": 58,
+      "glass_breaking": 51,
+      "baby_crying": 75,
+      "door_knock": 52,
+      "doorbell": 70,
+      "background": 112
+    },
+    "val": {
+      "siren": 27,
+      "fire_alarm": 12,
+      "glass_breaking": 10,
+      "baby_crying": 15,
+      "door_knock": 11,
+      "doorbell": 14,
+      "background": 22
+    },
+    "test": {
+      "siren": 27,
+      "fire_alarm": 12,
+      "glass_breaking": 10,
+      "baby_crying": 16,
+      "door_knock": 11,
+      "doorbell": 14,
+      "background": 23
+    }
+  },
+  "source_counts_by_split": {
+    "train": {
+      "siren": 66,
+      "fire_alarm": 58,
+      "glass_breaking": 48,
+      "baby_crying": 61,
+      "door_knock": 49,
+      "doorbell": 70,
+      "background": 112
+    },
+    "val": {
+      "siren": 12,
+      "fire_alarm": 12,
+      "glass_breaking": 10,
+      "baby_crying": 13,
+      "door_knock": 10,
+      "doorbell": 14,
+      "background": 22
+    },
+    "test": {
+      "siren": 13,
+      "fire_alarm": 12,
+      "glass_breaking": 10,
+      "baby_crying": 10,
+      "door_knock": 11,
+      "doorbell": 14,
+      "background": 23
+    }
+  },
+  "window_counts_by_split": {
+    "train": {
+      "siren": 260,
+      "fire_alarm": 296,
+      "glass_breaking": 81,
+      "baby_crying": 281,
+      "door_knock": 91,
+      "doorbell": 139,
+      "background": 224
+    },
+    "val": {
+      "siren": 50,
+      "fire_alarm": 70,
+      "glass_breaking": 17,
+      "baby_crying": 64,
+      "door_knock": 18,
+      "doorbell": 30,
+      "background": 44
+    },
+    "test": {
+      "siren": 51,
+      "fire_alarm": 53,
+      "glass_breaking": 15,
+      "baby_crying": 77,
+      "door_knock": 15,
+      "doorbell": 22,
+      "background": 46
+    }
+  },
+  "split_totals": {
+    "train": {
+      "recordings": 555,
+      "sources": 464,
+      "recording_share": 0.7124518613607189
+    },
+    "val": {
+      "recordings": 111,
+      "sources": 93,
+      "recording_share": 0.14249037227214378
+    },
+    "test": {
+      "recordings": 113,
+      "sources": 93,
+      "recording_share": 0.14505776636713735
+    }
+  },
+  "duration_sec": {
+    "count": 779.0,
+    "mean": 5.683231187816376,
+    "std": 4.968732238430972,
+    "min": 0.24339583333333334,
+    "10%": 1.3785396825396834,
+    "25%": 4.0,
+    "50%": 5.0,
+    "75%": 5.0,
+    "90%": 10.012257596371883,
+    "95%": 17.162832291666664,
+    "max": 30.0
+  },
+  "duration_by_class": {
+    "siren": {
+      "minimum": 0.26,
+      "mean": 3.84541118100818,
+      "median": 4.0,
+      "maximum": 5.0
+    },
+    "fire_alarm": {
+      "minimum": 0.4241496598639456,
+      "mean": 12.09095424755268,
+      "median": 10.2968820861678,
+      "maximum": 29.562947845804988
+    },
+    "glass_breaking": {
+      "minimum": 0.24339583333333334,
+      "mean": 3.37564683338124,
+      "median": 5.0,
+      "maximum": 5.0
+    },
+    "baby_crying": {
+      "minimum": 0.28420833333333334,
+      "mean": 9.461440263605443,
+      "median": 5.1345,
+      "maximum": 30.0
+    },
+    "door_knock": {
+      "minimum": 0.3,
+      "mean": 3.654359628761414,
+      "median": 5.0,
+      "maximum": 12.263650793650793
+    },
+    "doorbell": {
+      "minimum": 0.42839002267573695,
+      "mean": 4.11529699792332,
+      "median": 3.5259750566893424,
+      "maximum": 12.00045351473923
+    },
+    "background": {
+      "minimum": 5.0,
+      "mean": 5.0,
+      "median": 5.0,
+      "maximum": 5.0
+    }
+  },
+  "audio_quality": {
+    "missing_files": 0,
+    "unreadable_files": 0,
+    "native_min": -1.5003414154052734,
+    "native_max": 1.6217353343963623,
+    "native_peak_max": 1.6217353343963623,
+    "near_full_scale_recordings": 151,
+    "native_overshoot_recordings": 16,
+    "native_overshoot_samples": 21282,
+    "max_mono_peak_before_clip": 1.726408839225769,
+    "mono_overshoot_recordings": 126,
+    "mono_overshoot_samples": 29948,
+    "quiet_recordings": 4,
+    "below_window_duration": 137,
+    "max_metadata_duration_error_sec": 5.00000000069889e-07
+  },
+  "native_properties": {
+    "native_sample_rate": {
+      "44100": 609,
+      "48000": 146,
+      "96000": 10,
+      "16000": 7,
+      "22050": 2,
+      "11025": 2,
+      "24000": 1,
+      "8000": 1,
+      "192000": 1
+    },
+    "native_channels": {
+      "1": 426,
+      "2": 351,
+      "6": 2
+    },
+    "native_format": {
+      "WAV": 642,
+      "MP3": 65,
+      "WAVEX": 41,
+      "FLAC": 15,
+      "AIFF": 9,
+      "OGG": 7
+    }
+  },
+  "segmentation_by_class": {
+    "siren": {
+      "windows": 361,
+      "recordings": 191,
+      "sources": 91,
+      "padded_window_share": 0.05817174515235457,
+      "mean_valid_fraction": 0.9638168859649122,
+      "quiet_share": 0.0221606648199446
+    },
+    "fire_alarm": {
+      "windows": 419,
+      "recordings": 82,
+      "sources": 82,
+      "padded_window_share": 0.026252983293556086,
+      "mean_valid_fraction": 0.9864477923627686,
+      "quiet_share": 0.0
+    },
+    "glass_breaking": {
+      "windows": 113,
+      "recordings": 71,
+      "sources": 68,
+      "padded_window_share": 0.25663716814159293,
+      "mean_valid_fraction": 0.8383482669616519,
+      "quiet_share": 0.23008849557522124
+    },
+    "baby_crying": {
+      "windows": 422,
+      "recordings": 106,
+      "sources": 84,
+      "padded_window_share": 0.023696682464454975,
+      "mean_valid_fraction": 0.9910740521327014,
+      "quiet_share": 0.009478672985781991
+    },
+    "door_knock": {
+      "windows": 124,
+      "recordings": 74,
+      "sources": 70,
+      "padded_window_share": 0.24193548387096775,
+      "mean_valid_fraction": 0.8529674059139786,
+      "quiet_share": 0.13709677419354838
+    },
+    "doorbell": {
+      "windows": 191,
+      "recordings": 98,
+      "sources": 98,
+      "padded_window_share": 0.18848167539267016,
+      "mean_valid_fraction": 0.9212971204188481,
+      "quiet_share": 0.03664921465968586
+    },
+    "background": {
+      "windows": 314,
+      "recordings": 157,
+      "sources": 157,
+      "padded_window_share": 0.0,
+      "mean_valid_fraction": 1.0,
+      "quiet_share": 0.01592356687898089
+    }
+  },
+  "padded_windows": 137,
+  "quiet_windows": 67,
+  "maximum_windows_per_recording": 12,
+  "waveform_shape": [
+    1944,
+    48000
+  ],
+  "cnn": {
+    "status": "completed",
+    "shape": [
+      1944,
+      64,
+      301
+    ],
+    "normalized": true,
+    "training_windows": 1372
+  },
+  "yamnet": {
+    "status": "disabled"
+  }
+}

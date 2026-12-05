@@ -1,0 +1,107 @@
+{
+  "version": "soundbeacon-reviewed-v1",
+  "python": "3.14.6",
+  "dependencies": {
+    "numpy": "2.4.6",
+    "pandas": "3.0.3",
+    "scipy": "1.18.0",
+    "librosa": "1.0.1",
+    "soundfile": "0.14.0",
+    "soxr": "1.2.0",
+    "scikit-learn": "1.9.0",
+    "matplotlib": "3.11.0",
+    "tensorflow": "2.22.0rc0",
+    "tensorflow-hub": "0.16.1",
+    "tf-keras": "2.21.0",
+    "ipykernel": "6.31.0",
+    "nbformat": "5.10.4",
+    "nbclient": "0.11.0"
+  },
+  "libsndfile": "1.2.2",
+  "metadata_sha256": "6e0db5fc524107725156eef7d36c008f991ecd4536e8a5a405097ae44c0ac800",
+  "source_manifest_sha256": "3cb02d1cd88922e21d2f5af662aa8cdca1ae53272b7e67b90dcf81a0c46ef016",
+  "split_manifest_sha256": "98fb77d3c09dbb83fb0da3533239e272b2c6f298da72c0f016dcc7f032269c47",
+  "seed": 42,
+  "split_folds": 7,
+  "test_fold": 0,
+  "val_fold": 1,
+  "classes": [
+    "siren",
+    "fire_alarm",
+    "glass_breaking",
+    "baby_crying",
+    "door_knock",
+    "doorbell",
+    "background"
+  ],
+  "label_ids": {
+    "siren": 0,
+    "fire_alarm": 1,
+    "glass_breaking": 2,
+    "baby_crying": 3,
+    "door_knock": 4,
+    "doorbell": 5,
+    "background": 6
+  },
+  "split_method": "StratifiedGroupKFold with seeded ranks for original sources",
+  "allow_partial": false,
+  "sample_rate": 16000,
+  "waveform_dtype": "float32",
+  "downmix": "arithmetic_mean_all_channels",
+  "resampling": {
+    "library": "librosa",
+    "type": "soxr_hq",
+    "fix": true,
+    "scale": false
+  },
+  "amplitude": {
+    "clip_min": -1.0,
+    "clip_max": 1.0
+  },
+  "window_sec": 3.0,
+  "overlap_sec": 0.5,
+  "window_samples": 48000,
+  "hop_samples": 40000,
+  "short_clip_padding": "right_zero",
+  "tail_window": "end_aligned_full_window",
+  "mel": {
+    "sr": 16000,
+    "n_fft": 512,
+    "win_length": 400,
+    "hop_length": 160,
+    "n_mels": 64,
+    "fmin": 125,
+    "fmax": 7500,
+    "power": 2.0,
+    "window": "hann",
+    "center": true,
+    "pad_mode": "constant",
+    "htk": false,
+    "norm": "slaney"
+  },
+  "log_power_db": {
+    "ref": 1.0,
+    "amin": 1e-10,
+    "top_db": null
+  },
+  "cnn_normalization": {
+    "fit_split": "train",
+    "per_mel_band": true,
+    "ddof": 0,
+    "std_floor": 1e-06,
+    "padded_frames_included": true,
+    "export_is_normalized": true
+  },
+  "yamnet": {
+    "handle": "https://tfhub.dev/google/yamnet/1",
+    "requested": true,
+    "dimension": 1024,
+    "pooling": "mean_all_frames",
+    "frame_hop_samples": 7680,
+    "frame_support_samples": 15600
+  },
+  "weights": "equal class -> equal original sources -> equal recordings -> equal windows; mean 1 on train",
+  "quiet_dbfs": -60.0,
+  "near_full_scale": 0.999,
+  "augmentation": false
+}
