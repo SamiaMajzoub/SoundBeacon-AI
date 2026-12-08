@@ -1,0 +1,3 @@
+# Supabase Python client for Storage/Auth APIs, if used by the backend
+-r base.txt
+supabase

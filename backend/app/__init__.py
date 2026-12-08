@@ -1,0 +1,1 @@
+"""SoundBeacon backend application package."""

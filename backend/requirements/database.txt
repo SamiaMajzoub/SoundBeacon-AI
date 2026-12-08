@@ -1,0 +1,5 @@
+# PostgreSQL schema, connection, and migration dependencies
+-r base.txt
+sqlalchemy
+psycopg[binary]
+alembic

@@ -1,0 +1,5 @@
+# Core API runtime
+fastapi>=0.165.2,<1
+uvicorn[standard]
+pydantic-settings
+python-multipart

@@ -1,0 +1,3 @@
+# TensorFlow runtime for local inference using the YAMNet v1 SavedModel.
+-r audio.txt
+tensorflow==2.22.0

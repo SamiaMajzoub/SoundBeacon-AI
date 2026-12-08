@@ -1,0 +1,3 @@
+# Install dependencies for the current FastAPI and Supabase Auth scaffold.
+-r requirements/base.txt
+-r requirements/auth.txt

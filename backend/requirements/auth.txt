@@ -1,0 +1,3 @@
+# Supabase-managed email/password authentication and request validation
+supabase
+email-validator
