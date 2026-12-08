@@ -7,7 +7,7 @@ See [BACKEND_PLAN.md](BACKEND_PLAN.md) for the overall API design and [REQUIREME
 ## 1. Create and configure Supabase
 
 1. Create a Supabase project for SoundBeacon.
-2. In the project's **SQL Editor**, run [`db/migrations/0001_initial_predictions.sql`](db/migrations/0001_initial_predictions.sql) once.
+2. In the project's **SQL Editor**, run [`db/migrations/0001_initial_predictions.sql`](db/migrations/0001_initial_predictions.sql), then [`db/migrations/0002_prediction_write_permissions.sql`](db/migrations/0002_prediction_write_permissions.sql). For an existing project with the initial migration applied, run only `0002`.
 3. Confirm `public.profiles` and `public.predictions` exist, RLS is enabled, the auth-user profile trigger exists, and the private `soundbeacon-audio` bucket exists.
 4. In Supabase Auth settings, decide whether email confirmation is required. If enabled, configure the frontend confirmation redirect URL.
 
@@ -22,9 +22,10 @@ Copy `.env.example` to `.env` and set:
 ```text
 SUPABASE_URL=<project URL>
 SUPABASE_PUBLISHABLE_KEY=<project publishable key>
+SUPABASE_SECRET_KEY=<project server secret key>
 ```
 
-The Auth routes use the publishable key to call Supabase Auth over HTTPS. They do not need a raw PostgreSQL connection string. `SUPABASE_SECRET_KEY` is optional and reserved for later privileged server-side operations such as Storage administration; never put it in frontend code. Keep `.env` out of Git; only commit the blank `.env.example` template.
+The Auth routes use the publishable key for Supabase Auth over HTTPS. `POST /predict` also needs the project's server secret key (`sb_secret_...`, or a legacy `service_role` key) for prediction and audio writes. Find it under **Settings → API Keys** in the Supabase Dashboard. Keep the key in the backend `.env` and restart the API after changing it. The default `SUPABASE_AUDIO_BUCKET` is the private `soundbeacon-audio` bucket created by `0001`.
 
 ## 3. Run the backend locally
 
@@ -74,7 +75,7 @@ On success, the response contains the user ID, name, email, access token, refres
 
 Send the access token in `Authorization: Bearer <access_token>`. FastAPI validates it with Supabase Auth, then returns that user and their newest prediction records. The query uses the verified user ID and the database RLS policy; callers cannot request another user's history. `limit` defaults to 20 and is capped at 100; use `offset` for the next page.
 
-Each history item includes the prediction result and saved recording metadata. If the account has no saved predictions, `history` is an empty array. The first `POST /predict` endpoint runs inference only. Writing predictions and recordings to user history is a later step.
+Each history item includes the prediction result and saved recording metadata. A successful `POST /predict` creates a record for the signed-in user and includes its ID in the response. If the account has no saved predictions, `history` is an empty array.
 
 Example response:
 
@@ -159,6 +160,7 @@ curl.exe -H "Authorization: Bearer $accessToken" -F "audio=@../selected/siren/40
 
 ```json
 {
+  "prediction_id": "8d9de7ef-6a3a-49e4-a088-8f523f8a2a10",
   "label": "fire_alarm",
   "confidence": 0.46727776527404785,
   "model_version": "yamnet-cost-sensitive-v1"
@@ -166,6 +168,8 @@ curl.exe -H "Authorization: Bearer $accessToken" -F "audio=@../selected/siren/40
 ```
 
 `confidence` is the winning model score after averaging class scores across the clip's windows.
+
+The API stores the original audio in the private bucket under `<user_id>/<prediction_id>.<extension>` and inserts the linked result into `public.predictions`. The user ID comes from the verified access token. The result appears in that user's `GET /api/v1/auth/me` history with the storage path, size, duration, and recording content type. The current `detected` field indicates that the winning class is a target class. No alert threshold is applied in this flow.
 
 Upload the original recording in the same `audio` field. Common inputs include M4A (AAC or ALAC), raw AAC, MP3, WAV, FLAC, Ogg (Vorbis or Opus), and WebM (Opus). The decoder reads the content to identify the format. Verify the app's exact codec with a real recording from each target platform.
 
@@ -178,12 +182,12 @@ The defaults are 10 MiB for the full multipart body and 30 seconds for the decod
 | 413 | Request exceeds the upload limit |
 | 415 | The audio format or encoding is unsupported |
 | 422 | Missing field, empty/invalid audio, or audio outside the duration limit |
-| 503 | Authentication, prediction model, or audio decoder unavailable, or a prediction is already running on the worker |
+| 503 | Authentication, prediction, or storage unavailable, or a prediction is already running on the worker |
 
 ## 7. Next implementation steps
 
 1. Verify the app's recording format and confirm the `audio` field with the app developer.
-2. Save predictions for the authenticated user and link retained recordings to their history.
+2. Add playback and manual deletion for saved recordings.
 3. Add live-session queueing after the single-clip flow works with the app.
 
 The `backend/requirements.txt` file contains the current FastAPI and Auth dependencies. Model/audio and live-queue dependencies are separated in `requirements/` and should be installed when those features are implemented.

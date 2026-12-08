@@ -158,7 +158,7 @@ Supabase Auth stores the credentials in its managed `auth.users` schema. The mig
 
 ### First single-clip prediction endpoint
 
-`POST /predict` requires a Supabase bearer access token, accepts one multipart file named `audio`, and returns `label`, `confidence`, and `model_version` after running the YAMNet pipeline. It uses three-second model windows for clips up to the configured duration limit. The current backend defaults are 10 MiB per multipart request and 30 seconds per clip. See [README.md](README.md) for running the endpoint and its error responses.
+`POST /predict` requires a Supabase bearer access token and accepts one multipart file named `audio`. After inference, FastAPI stores the original recording in the private bucket and inserts its prediction for the authenticated user. On success it returns `prediction_id`, `label`, `confidence`, and `model_version`. It uses three-second model windows for clips up to the configured duration limit. The current backend defaults are 10 MiB per multipart request and 30 seconds per clip. See [README.md](README.md) for setup and error responses.
 
 ### Authenticated single-clip prediction and storage (planned)
 

@@ -10,6 +10,7 @@ import tensorflow as tf
 
 from app.services.audio_preprocessing import (
     DEFAULT_MAX_SECONDS,
+    SAMPLE_RATE,
     WINDOW_SAMPLES,
     AudioSource,
     decode_audio,
@@ -30,6 +31,7 @@ class Prediction:
     confidence: float
     model_version: str
     scores: dict[str, float]
+    audio_duration_seconds: float
 
 
 class YamnetPredictor:
@@ -88,6 +90,7 @@ class YamnetPredictor:
             confidence=float(clip_scores[winner]),
             model_version=MODEL_VERSION,
             scores={label: float(score) for label, score in zip(self._labels, clip_scores, strict=True)},
+            audio_duration_seconds=waveform.size / SAMPLE_RATE,
         )
 
 

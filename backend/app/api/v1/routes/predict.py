@@ -1,10 +1,11 @@
 """Classify one uploaded audio clip."""
 
 import logging
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Request, UploadFile
 
-from app.api.dependencies import require_auth
+from app.api.dependencies import AuthenticatedSession, require_auth
 from app.core.config import get_settings
 from app.schemas.predict import PredictResponse
 from app.services.audio_errors import (
@@ -12,6 +13,8 @@ from app.services.audio_errors import (
     AudioInputError,
     UnsupportedAudioError,
 )
+from app.services.prediction_storage import PredictionSaveError, save_prediction
+from app.services.supabase_client import create_prediction_writer
 
 router = APIRouter(tags=["predictions"])
 logger = logging.getLogger(__name__)
@@ -33,7 +36,6 @@ def get_readiness(request: Request) -> dict[str, str]:
 
 @router.post(
     "/predict",
-    dependencies=[Depends(require_auth)],
     response_model=PredictResponse,
     max_body_size=get_settings().max_upload_bytes,
     form_limits={"max_files": 1, "max_fields": 0},
@@ -43,10 +45,14 @@ def get_readiness(request: Request) -> dict[str, str]:
         413: {"description": "Multipart body exceeds the upload limit."},
         415: {"description": "Unsupported audio format or encoding."},
         422: {"description": "Missing audio, invalid audio, or duration outside the limit."},
-        503: {"description": "Authentication, model, or audio decoder unavailable, or prediction busy."},
+        503: {"description": "Prediction busy, or an authentication, model, or storage failure."},
     },
 )
-def predict(request: Request, audio: UploadFile) -> PredictResponse:
+def predict(
+    request: Request,
+    audio: UploadFile,
+    session: Annotated[AuthenticatedSession, Depends(require_auth)],
+) -> PredictResponse:
     predictor = request.app.state.predictor
     if predictor is None:
         raise _prediction_unavailable()
@@ -56,6 +62,7 @@ def predict(request: Request, audio: UploadFile) -> PredictResponse:
             detail={"code": "invalid_audio", "message": "The audio file is empty."},
         )
 
+    writer = create_prediction_writer()
     lock = request.app.state.prediction_lock
     if not lock.acquire(blocking=False):
         raise HTTPException(
@@ -87,7 +94,23 @@ def predict(request: Request, audio: UploadFile) -> PredictResponse:
     finally:
         lock.release()
 
+    try:
+        prediction_id = save_prediction(
+            writer,
+            user_id=str(session.user.id),
+            bucket_name=get_settings().supabase_audio_bucket,
+            prediction=result,
+            audio=audio.file,
+            filename=audio.filename,
+        )
+    except PredictionSaveError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "prediction_save_failed", "message": str(exc)},
+        ) from exc
+
     return PredictResponse(
+        prediction_id=prediction_id,
         label=result.label,
         confidence=result.confidence,
         model_version=result.model_version,

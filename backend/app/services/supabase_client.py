@@ -22,3 +22,33 @@ def create_auth_client() -> Client:
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Supabase Auth configuration is invalid.",
         ) from None
+
+
+def create_prediction_writer() -> Client:
+    """Create a server-only client for saving predictions and recordings."""
+    settings = get_settings()
+    secret = settings.supabase_secret_key.strip()
+    if (
+        not settings.supabase_url
+        or not settings.supabase_audio_bucket
+        or not secret.startswith(("sb_secret_", "eyJ"))
+        or secret == settings.supabase_publishable_key.strip()
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail={
+                "code": "prediction_storage_unavailable",
+                "message": "Prediction storage requires a Supabase server key and audio bucket.",
+            },
+        )
+
+    try:
+        return create_client(settings.supabase_url, secret)
+    except Exception:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail={
+                "code": "prediction_storage_unavailable",
+                "message": "Prediction storage configuration is invalid.",
+            },
+        ) from None
