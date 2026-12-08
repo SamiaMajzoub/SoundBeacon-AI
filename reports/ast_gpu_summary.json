@@ -1,0 +1,47 @@
+{
+  "model_id": "MIT/ast-finetuned-audioset-10-10-0.4593",
+  "best_val_clip_f1": 0.8321,
+  "silence_top_class": "glass_breaking",
+  "silence_background_prob": 0.2959,
+  "test_recording": {
+    "macro_f1": 0.8559,
+    "accuracy": 0.8761,
+    "per_class_recall": {
+      "siren": 1.0,
+      "fire_alarm": 0.5833,
+      "glass_breaking": 0.9,
+      "baby_crying": 0.9375,
+      "door_knock": 0.8182,
+      "doorbell": 0.7857,
+      "background": 0.913
+    }
+  },
+  "test_clip": {
+    "macro_f1": 0.8161,
+    "accuracy": 0.853,
+    "per_class_recall": {
+      "siren": 1.0,
+      "fire_alarm": 0.6038,
+      "glass_breaking": 0.9333,
+      "baby_crying": 0.961,
+      "door_knock": 0.6667,
+      "doorbell": 0.7273,
+      "background": 0.8913
+    }
+  },
+  "alert_rates": {
+    "0.55": {
+      "urgent_clips_caught": 0.7395,
+      "background_false_alert_rate": 0.0435
+    },
+    "0.60": {
+      "urgent_clips_caught": 0.7227,
+      "background_false_alert_rate": 0.0435
+    },
+    "0.80": {
+      "urgent_clips_caught": 0.5798,
+      "background_false_alert_rate": 0.0217
+    }
+  },
+  "saved_checkpoint": "C:\\Users\\User\\SoundBeacon_Preprocessed\\soundbeacon-opxhgskv\\optimization_results\\ast_finetuned_best"
+}
