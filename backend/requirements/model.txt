@@ -1,4 +1,3 @@
-# Model inference dependencies for the planned TensorFlow/Keras + YAMNet stack
+# TensorFlow runtime for local inference using the YAMNet v1 SavedModel.
 -r audio.txt
-tensorflow
-tensorflow-hub
+tensorflow==2.22.0

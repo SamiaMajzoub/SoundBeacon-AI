@@ -1,11 +1,12 @@
 """Email/password registration and login backed by Supabase Auth."""
 
 import logging
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
-from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from supabase_auth.errors import AuthApiError
 
+from app.api.dependencies import AuthenticatedSession, require_auth
 from app.schemas.auth import (
     AuthMeResponse,
     AuthResponse,
@@ -18,7 +19,6 @@ from app.services.supabase_client import create_auth_client
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/v1/auth", tags=["auth"])
-bearer_scheme = HTTPBearer(auto_error=False)
 
 
 def _public_user(user, fallback_name: str = "") -> AuthUser:
@@ -114,44 +114,16 @@ def login(payload: LoginRequest) -> AuthResponse:
 
 @router.get("/me", response_model=AuthMeResponse)
 def get_me(
-    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
+    session: Annotated[AuthenticatedSession, Depends(require_auth)],
     limit: int = Query(default=20, ge=1, le=100),
     offset: int = Query(default=0, ge=0),
 ) -> AuthMeResponse:
-    """Validate the bearer token and return the user with their own history."""
-    if credentials is None:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Bearer access token is required.",
-            headers={"WWW-Authenticate": "Bearer"},
-        )
-
-    client = create_auth_client()
-    try:
-        result = client.auth.get_user(credentials.credentials)
-    except AuthApiError:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Access token is invalid or expired.",
-            headers={"WWW-Authenticate": "Bearer"},
-        ) from None
-    except Exception as exc:
-        logger.warning("Supabase Auth token validation failed (%s).", type(exc).__name__)
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Authentication service is temporarily unavailable.",
-        ) from None
-
-    if result.user is None:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Access token is invalid or expired.",
-            headers={"WWW-Authenticate": "Bearer"},
-        )
+    """Return the authenticated user and their own history."""
+    client = session.client
 
     # Forward the verified user's JWT so Supabase applies the authenticated role
     # and the predictions table's RLS policy to this query.
-    client.postgrest.auth(credentials.credentials)
+    client.postgrest.auth(session.access_token)
     try:
         history_result = (
             client.table("predictions")
@@ -160,7 +132,7 @@ def get_me(
                 "should_alert,model_version,confidence_threshold,audio_storage_path,"
                 "audio_duration_seconds,audio_mime_type,audio_size_bytes"
             )
-            .eq("user_id", str(result.user.id))
+            .eq("user_id", str(session.user.id))
             .order("created_at", desc=True)
             .range(offset, offset + limit)
             .execute()
@@ -176,7 +148,7 @@ def get_me(
     has_more = len(rows) > limit
     page = rows[:limit]
     return AuthMeResponse(
-        user=_public_user(result.user),
+        user=_public_user(session.user),
         history=[PredictionHistoryItem.model_validate(row) for row in page],
         limit=limit,
         offset=offset,

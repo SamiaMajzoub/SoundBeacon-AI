@@ -27,7 +27,7 @@ See [REQUIREMENTS_AND_DATABASE.md](REQUIREMENTS_AND_DATABASE.md) for the organiz
 | Uvicorn | ASGI server for local development and deployment | Planned |
 | Pydantic | Validate request metadata and define response schemas | Planned |
 | `python-multipart` | Receive uploaded audio with `multipart/form-data` | Needed for upload endpoint |
-| SoundFile | Read supported audio formats and inspect samples | Candidate; verify formats in app uploads |
+| SoundFile + FFmpeg | Decode device recordings, including M4A and WebM, into samples for the same preprocessing pipeline | Used by `POST /predict` |
 | Librosa | Resampling and audio transforms if needed | Candidate; avoid duplicate or inconsistent preprocessing |
 | NumPy | Waveform arrays and model input handling | Likely |
 | TensorFlow/Keras | Load and run the selected trained candidate; the exact artifact and loader are pending model handoff | Planned |
@@ -128,7 +128,7 @@ Do not choose upload limits until the frontend's recording format, duration, and
 
 For a sizing reference, uncompressed mono PCM16 at 16 kHz is about **32 KB per second**: a 3-second chunk is about 96 KB, and a 30-second clip is about 960 KB, before container overhead. Stereo doubles this. Compressed formats such as Opus have variable size and must be measured using the actual frontend settings. Enforce both byte and duration limits; a small compressed file can still decode to a long audio stream.
 
-**Decision needed:** agree on accepted formats, maximum single-clip duration/bytes, live chunk duration/bytes, and whether the client uploads compressed audio or PCM/WAV.
+**Decision needed:** verify the codecs produced by the app, finalize clip limits, and choose live chunk duration and size.
 
 ## 6. Proposed API endpoints
 
@@ -156,7 +156,11 @@ Example response (`200 OK`):
 
 Supabase Auth stores the credentials in its managed `auth.users` schema. The migration creates `public.profiles` for the display name and links it to the Auth user ID. Never add a plaintext password or a second password hash to the public table.
 
-### Synchronous single-clip prediction
+### First single-clip prediction endpoint
+
+`POST /predict` requires a Supabase bearer access token, accepts one multipart file named `audio`, and returns `label`, `confidence`, and `model_version` after running the YAMNet pipeline. It uses three-second model windows for clips up to the configured duration limit. The current backend defaults are 10 MiB per multipart request and 30 seconds per clip. See [README.md](README.md) for running the endpoint and its error responses.
+
+### Authenticated single-clip prediction and storage (planned)
 
 `POST /api/v1/predictions`
 

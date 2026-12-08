@@ -1,6 +1,7 @@
 # Local environments and credentials
 venv/
 .venv/
+.model-cache/
 .env
 .env.*
 !.env.example

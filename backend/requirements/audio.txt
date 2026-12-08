@@ -1,6 +1,7 @@
 # Audio upload and preprocessing dependencies
 -r base.txt
-python-multipart
-soundfile
-librosa
+soundfile==0.14.0
+imageio-ffmpeg==0.8.2
+librosa==1.0.1
+soxr==1.2.0
 numpy
