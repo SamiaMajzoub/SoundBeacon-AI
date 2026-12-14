@@ -4,6 +4,8 @@ from datetime import datetime
 
 from pydantic import BaseModel, EmailStr, Field, field_validator
 
+from app.schemas.predict import SoundLabel
+
 
 class RegisterRequest(BaseModel):
     name: str = Field(min_length=1, max_length=100)
@@ -44,6 +46,8 @@ class PredictionHistoryItem(BaseModel):
     audio_duration_seconds: float | None = None
     audio_mime_type: str | None = None
     audio_size_bytes: int | None = None
+    is_correct: bool | None = None
+    correct_label: SoundLabel | None = None
 
 
 class AuthMeResponse(BaseModel):

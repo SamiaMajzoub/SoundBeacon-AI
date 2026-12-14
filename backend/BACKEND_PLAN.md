@@ -211,6 +211,8 @@ No confident target sound is a successful inference, not an HTTP error. The conf
 
 ### Prediction history
 
+- `POST /api/v1/predictions/{prediction_id}/feedback` — save `is_correct` and a valid `correct_label` or `null` for the authenticated owner's prediction. The feedback also appears in `GET /api/v1/auth/me`.
+
 - `GET /api/v1/predictions` — list the authenticated user's prediction records, with pagination and optional filters such as date range and label.
 - `GET /api/v1/predictions/{prediction_id}` — fetch one record only if it belongs to the authenticated user.
 - `GET /api/v1/predictions/{prediction_id}/audio` — retrieve the user's stored audio through an authorized response or short-lived signed URL, if audio storage is enabled.

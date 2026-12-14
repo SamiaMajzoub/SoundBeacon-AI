@@ -130,7 +130,7 @@ def get_me(
             .select(
                 "id,created_at,client_recorded_at,label,confidence,detected,"
                 "should_alert,model_version,confidence_threshold,audio_storage_path,"
-                "audio_duration_seconds,audio_mime_type,audio_size_bytes"
+                "audio_duration_seconds,audio_mime_type,audio_size_bytes,is_correct,correct_label"
             )
             .eq("user_id", str(session.user.id))
             .order("created_at", desc=True)

@@ -7,7 +7,10 @@ See [BACKEND_PLAN.md](BACKEND_PLAN.md) for the overall API design and [REQUIREME
 ## 1. Create and configure Supabase
 
 1. Create a Supabase project for SoundBeacon.
-2. In the project's **SQL Editor**, run [`db/migrations/0001_initial_predictions.sql`](db/migrations/0001_initial_predictions.sql), then [`db/migrations/0002_prediction_write_permissions.sql`](db/migrations/0002_prediction_write_permissions.sql). For an existing project with the initial migration applied, run only `0002`.
+2. In the project's **SQL Editor**, apply the pending migrations in order:
+   - [`0001_initial_predictions.sql`](db/migrations/0001_initial_predictions.sql)
+   - [`0002_prediction_write_permissions.sql`](db/migrations/0002_prediction_write_permissions.sql)
+   - [`0003_prediction_feedback.sql`](db/migrations/0003_prediction_feedback.sql)
 3. Confirm `public.profiles` and `public.predictions` exist, RLS is enabled, the auth-user profile trigger exists, and the private `soundbeacon-audio` bucket exists.
 4. In Supabase Auth settings, decide whether email confirmation is required. If enabled, configure the frontend confirmation redirect URL.
 
@@ -75,7 +78,7 @@ On success, the response contains the user ID, name, email, access token, refres
 
 Send the access token in `Authorization: Bearer <access_token>`. FastAPI validates it with Supabase Auth, then returns that user and their newest prediction records. The query uses the verified user ID and the database RLS policy; callers cannot request another user's history. `limit` defaults to 20 and is capped at 100; use `offset` for the next page.
 
-Each history item includes the prediction result and saved recording metadata. A successful `POST /predict` creates a record for the signed-in user and includes its ID in the response. If the account has no saved predictions, `history` is an empty array.
+Each history item includes the prediction result, saved recording metadata, and the `is_correct` and `correct_label` feedback fields. Both feedback fields are `null` before feedback is submitted. A successful `POST /predict` creates a record for the signed-in user and includes its ID in the response. If the account has no saved predictions, `history` is an empty array.
 
 Example response:
 
@@ -100,7 +103,9 @@ Example response:
       "audio_storage_path": "00000000-0000-0000-0000-000000000000/recording.wav",
       "audio_duration_seconds": 4.2,
       "audio_mime_type": "audio/wav",
-      "audio_size_bytes": 134400
+      "audio_size_bytes": 134400,
+      "is_correct": null,
+      "correct_label": null
     }
   ],
   "limit": 20,
@@ -108,6 +113,19 @@ Example response:
   "has_more": false
 }
 ```
+
+### Prediction feedback
+
+`POST /api/v1/predictions/{prediction_id}/feedback` uses the same Bearer access token as `POST /predict`. Send a JSON boolean for `is_correct` and one of the model's seven labels or `null` for `correct_label`.
+
+```json
+{
+  "is_correct": false,
+  "correct_label": "siren"
+}
+```
+
+The API returns `200` with `prediction_id` and both saved feedback fields. Feedback replaces the previous feedback on that prediction. Missing predictions and predictions owned by another user both return `404`. Invalid labels return `422`.
 
 ## 5. Run a local prediction
 
