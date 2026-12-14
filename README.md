@@ -49,6 +49,11 @@ For initial training, reuse the verified exports. The frozen YAMNet branch suppl
 
 Class sizes and independent source counts vary. Some originals contribute multiple excerpts, and the background class covers varied sounds. These collected clips represent the conditions of the source recordings. Evaluate performance on representative real-world audio before using the detector for alerts.
 
+## Mobile app and evaluation
+
+- [`mobile-app/`](mobile-app/): the SoundBeacon app (Expo, React Native). Its README explains how to run it with the backend.
+- [`evaluation/`](evaluation/): per-class evaluation (precision, recall, F1-score, support) of YAMNet v1 and the CNN models.
+
 ## Licenses and attribution
 
 Use this package for the noncommercial capstone and retain the supplied notices and attribution with the audio. Read [LICENSES.md](LICENSES.md), [per-recording credits](reports/attribution.csv), and [the license audit](reports/license_audit.md). The terms for an individual clip are recorded in the source manifest.
