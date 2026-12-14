@@ -1,0 +1,63 @@
+CNN v1 - Validation set
+
+Window level
+                precision    recall  f1-score   support
+
+         Siren       0.34      0.46      0.39        50
+    Fire Alarm       0.35      0.37      0.36        70
+Glass Breaking       0.82      0.53      0.64        17
+   Baby Crying       0.53      0.41      0.46        64
+    Door Knock       0.58      0.78      0.67        18
+      Doorbell       0.60      0.20      0.30        30
+    Background       0.53      0.68      0.59        44
+
+      accuracy                           0.46       293
+     macro avg       0.54      0.49      0.49       293
+  weighted avg       0.48      0.46      0.45       293
+
+Recording level (mean window probabilities)
+                precision    recall  f1-score   support
+
+         Siren       0.67      0.44      0.53        27
+    Fire Alarm       0.20      0.50      0.29        12
+Glass Breaking       0.82      0.90      0.86        10
+   Baby Crying       0.53      0.53      0.53        15
+    Door Knock       0.80      0.73      0.76        11
+      Doorbell       0.75      0.21      0.33        14
+    Background       0.65      0.68      0.67        22
+
+      accuracy                           0.55       111
+     macro avg       0.63      0.57      0.57       111
+  weighted avg       0.63      0.55      0.56       111
+
+CNN v1 - Test set
+
+Window level
+                precision    recall  f1-score   support
+
+         Siren       0.55      0.55      0.55        51
+    Fire Alarm       0.45      0.47      0.46        53
+Glass Breaking       0.50      0.33      0.40        15
+   Baby Crying       0.74      0.70      0.72        77
+    Door Knock       0.43      0.87      0.58        15
+      Doorbell       0.80      0.18      0.30        22
+    Background       0.49      0.59      0.53        46
+
+      accuracy                           0.56       279
+     macro avg       0.57      0.53      0.51       279
+  weighted avg       0.59      0.56      0.55       279
+
+Recording level (mean window probabilities)
+                precision    recall  f1-score   support
+
+         Siren       0.64      0.52      0.57        27
+    Fire Alarm       0.32      0.50      0.39        12
+Glass Breaking       0.43      0.30      0.35        10
+   Baby Crying       0.65      0.81      0.72        16
+    Door Knock       0.62      0.91      0.74        11
+      Doorbell       0.75      0.21      0.33        14
+    Background       0.52      0.57      0.54        23
+
+      accuracy                           0.55       113
+     macro avg       0.56      0.55      0.52       113
+  weighted avg       0.58      0.55      0.53       113
